@@ -713,8 +713,18 @@ pub fn run(game: &'static Game) {
         host::video::show_error(game.title, &text);
         std::process::exit(1);
     }
-    let thread = std::thread::Builder::new().stack_size(HOST_STACK).spawn(move || start(game, folder, switches, mods, command));
-    if thread.expect("couldn't start the game's thread").join().is_err() {
-        std::process::exit(1);
+    #[cfg(target_os = "macos")]
+    {
+        start(game, folder, switches, mods, command);
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        let thread = std::thread::Builder::new()
+            .stack_size(HOST_STACK)
+            .spawn(move || start(game, folder, switches, mods, command));
+        if thread.expect("couldn't start the game's thread").join().is_err() {
+            std::process::exit(1);
+        }
     }
 }

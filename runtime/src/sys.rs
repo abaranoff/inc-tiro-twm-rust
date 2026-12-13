@@ -11,7 +11,21 @@ const MEMORY_SIZE: usize = 1 << 32;
 mod os {
     use super::*;
 
-    const LIBRARIES: [&str; 3] = ["./libSDL3.so.0", "libSDL3.so.0", "libSDL3.so"];
+    #[cfg(not(target_os = "macos"))]
+    const LIBRARIES: [&str; 3] = [
+        "./libSDL3.so.0",
+        "libSDL3.so.0",
+        "libSDL3.so",
+    ];
+
+    #[cfg(target_os = "macos")]
+    const LIBRARIES: [&str; 5] = [
+        "./libSDL3.dylib",
+        "libSDL3.0.dylib",
+        "libSDL3.dylib",
+        "/opt/homebrew/opt/sdl3/lib/libSDL3.dylib",
+        "/usr/local/opt/sdl3/lib/libSDL3.dylib",
+    ];
 
     pub fn open_sdl() -> Pointer {
         for name in LIBRARIES {

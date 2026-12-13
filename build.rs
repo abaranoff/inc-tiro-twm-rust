@@ -3,7 +3,16 @@ use std::process::Command;
 fn main() {
     println!("cargo:rerun-if-changed=icon.rc");
     println!("cargo:rerun-if-changed=icon.ico");
-    if std::env::var("CARGO_CFG_TARGET_OS").unwrap() != "windows" {
+    let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap();
+
+    // SDL requires the game to run on the main thread on macOS.
+    // Recompiled guest calls require a large host stack.
+    if target_os == "macos" {
+        println!("cargo:rustc-link-arg=-Wl,-stack_size,0x20000000");
+        return;
+    }
+
+    if target_os != "windows" {
         return;
     }
     let object = format!("{}/icon.o", std::env::var("OUT_DIR").unwrap());
